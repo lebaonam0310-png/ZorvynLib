@@ -89,13 +89,13 @@ function AstralLib:CreateWindow(config)
 
     -- toggle btn
     local toggleBtn = Instance.new("TextButton")
-    toggleBtn.Size = UDim2.new(0, 60, 0, 60)
+    toggleBtn.Size = UDim2.new(0, 80, 0, 80)
     toggleBtn.Position = UDim2.new(0, 20, 0, 20)
     toggleBtn.BackgroundColor3 = Theme.Element
     toggleBtn.Text = "Zorvyn Hub"
     toggleBtn.TextColor3 = Theme.Text
     toggleBtn.Font = Enum.Font.GothamBold
-    toggleBtn.TextSize = 13
+    toggleBtn.TextSize = 15
     toggleBtn.Parent = gui
     Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0, 8)
     toggleBtn.Visible = false
@@ -352,7 +352,7 @@ function AstralLib:CreateWindow(config)
                 track.Parent = holder
                 Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
                 local dot = Instance.new("Frame")
-                dot.Size = UDim2.new(0, 12, 0, 12)
+                dot.Size = UDim2.new(0, 14, 0, 14)
                 dot.Position = UDim2.new(0, 2, 0.5, -6)
                 dot.BackgroundColor3 = Theme.SubText
                 dot.Parent = track
