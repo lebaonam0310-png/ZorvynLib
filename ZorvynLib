@@ -89,10 +89,10 @@ function AstralLib:CreateWindow(config)
 
     -- toggle btn
     local toggleBtn = Instance.new("TextButton")
-    toggleBtn.Size = UDim2.new(0, 80, 0, 80)
+    toggleBtn.Size = UDim2.new(0, 60, 0, 60)
     toggleBtn.Position = UDim2.new(0, 20, 0, 20)
     toggleBtn.BackgroundColor3 = Theme.Element
-    toggleBtn.Text = "Zorvyn Hub"
+    toggleBtn.Text = "Zorvyn"
     toggleBtn.TextColor3 = Theme.Text
     toggleBtn.Font = Enum.Font.GothamBold
     toggleBtn.TextSize = 15
