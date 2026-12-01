@@ -18,7 +18,7 @@ local Theme = {
     Background    = Color3.fromRGB(15, 15, 17),
     Element       = Color3.fromRGB(28, 28, 31),
     ElementHover  = Color3.fromRGB(38, 38, 42),
-    Accent        = Color3.fromRGB(143, 137, 137),
+    Accent        = Color3.fromRGB(255, 255, 255),
     Text          = Color3.fromRGB(240, 240, 240),
     SubText       = Color3.fromRGB(150, 150, 150),
 }
@@ -340,7 +340,7 @@ function AstralLib:CreateWindow(config)
                 label.Position = UDim2.new(0, 12, 0, 0)
                 label.BackgroundTransparency = 1
                 label.Text = text
-                label.TextColor3 = Theme.Text
+                label.TextColor3 = Color3.fromRGB(255, 255, 255)
                 label.Font = Enum.Font.Gotham
                 label.TextSize = 13
                 label.TextXAlignment = Enum.TextXAlignment.Left
