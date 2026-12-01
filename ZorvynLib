@@ -18,7 +18,7 @@ local Theme = {
     Background    = Color3.fromRGB(15, 15, 17),
     Element       = Color3.fromRGB(28, 28, 31),
     ElementHover  = Color3.fromRGB(38, 38, 42),
-    Accent        = Color3.fromRGB(23, 252, 3),
+    Accent        = Color3.fromRGB(143, 137, 137),
     Text          = Color3.fromRGB(240, 240, 240),
     SubText       = Color3.fromRGB(150, 150, 150),
 }
@@ -89,10 +89,10 @@ function AstralLib:CreateWindow(config)
 
     -- toggle btn
     local toggleBtn = Instance.new("TextButton")
-    toggleBtn.Size = UDim2.new(0, 60, 0, 40)
+    toggleBtn.Size = UDim2.new(0, 60, 0, 60)
     toggleBtn.Position = UDim2.new(0, 20, 0, 20)
     toggleBtn.BackgroundColor3 = Theme.Element
-    toggleBtn.Text = "Menu"
+    toggleBtn.Text = "Zorvyn Hub"
     toggleBtn.TextColor3 = Theme.Text
     toggleBtn.Font = Enum.Font.GothamBold
     toggleBtn.TextSize = 13
