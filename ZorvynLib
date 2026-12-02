@@ -19,8 +19,9 @@ local Theme = {
     Element       = Color3.fromRGB(28, 28, 31),
     ElementHover  = Color3.fromRGB(38, 38, 42),
     Accent        = Color3.fromRGB(255, 255, 255),
-    Text          = Color3.fromRGB(240, 240, 240),
-    SubText       = Color3.fromRGB(150, 150, 150),
+    Text          = Color3.fromRGB(255, 255, 255),       -- pure white (giống redz Hub)
+    SubText       = Color3.fromRGB(208, 208, 208),      -- tab inactive sáng hơn (đỏ z Hub style)
+    Description   = Color3.fromRGB(140, 140, 140),      -- sub-description text
 }
 
 local AstralLib = {}
@@ -89,13 +90,13 @@ function AstralLib:CreateWindow(config)
 
     -- toggle btn
     local toggleBtn = Instance.new("TextButton")
-    toggleBtn.Size = UDim2.new(0, 60, 0, 60)
+    toggleBtn.Size = UDim2.new(0, 60, 0, 40)
     toggleBtn.Position = UDim2.new(0, 20, 0, 20)
     toggleBtn.BackgroundColor3 = Theme.Element
-    toggleBtn.Text = "Zorvyn"
+    toggleBtn.Text = "Menu"
     toggleBtn.TextColor3 = Theme.Text
     toggleBtn.Font = Enum.Font.GothamBold
-    toggleBtn.TextSize = 15
+    toggleBtn.TextSize = 13
     toggleBtn.Parent = gui
     Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0, 8)
     toggleBtn.Visible = false
@@ -137,7 +138,7 @@ function AstralLib:CreateWindow(config)
     title.RichText = true
     title.TextColor3 = Theme.Text
     title.Font = Enum.Font.GothamBold
-    title.TextSize = 15
+    title.TextSize = 16
     title.TextXAlignment = Enum.TextXAlignment.Left
     title.Parent = titleBar
 
@@ -250,7 +251,7 @@ function AstralLib:CreateWindow(config)
         btn.Text = name
         Instance.new("UIPadding", btn).PaddingLeft = UDim.new(0, 15)
         btn.TextColor3 = Theme.SubText
-        btn.Font = Enum.Font.Gotham
+        btn.Font = Enum.Font.GothamMedium
         btn.TextSize = 13
         btn.TextXAlignment = Enum.TextXAlignment.Left
         btn.AutoButtonColor = false
@@ -266,7 +267,7 @@ function AstralLib:CreateWindow(config)
             for _, o in ipairs(tabButtons) do
                 o.BackgroundColor3 = Theme.Element
                 o.TextColor3 = Theme.SubText
-                o.Font = Enum.Font.Gotham
+                o.Font = Enum.Font.GothamMedium
             end
             btn.BackgroundColor3 = Theme.ElementHover
             btn.TextColor3 = Theme.Text
@@ -289,12 +290,12 @@ function AstralLib:CreateWindow(config)
 
             if title and title ~= "" then
                 local t = Instance.new("TextLabel")
-                t.Size = UDim2.new(1, 0, 0, 20)
+                t.Size = UDim2.new(1, 0, 0, 22)
                 t.BackgroundTransparency = 1
                 t.Text = title
                 t.TextColor3 = Color3.fromRGB(255, 255, 255)
                 t.Font = Enum.Font.GothamBold
-                t.TextSize = 20
+                t.TextSize = 16
                 t.TextXAlignment = Enum.TextXAlignment.Left
                 t.LayoutOrder = -1
                 t.Parent = section
@@ -308,13 +309,14 @@ function AstralLib:CreateWindow(config)
             il.Padding = UDim.new(0, 8); il.SortOrder = Enum.SortOrder.LayoutOrder
 
             local Section = {}
-            function Section:CreateButton(text, cb)
+            function Section:CreateButton(text, cb, textColor)
+                -- textColor optional: Color3.fromRGB(...)
                 local b = Instance.new("TextButton")
                 b.Size = UDim2.new(1, 0, 0, 37)
                 b.BackgroundColor3 = Theme.Element
                 b.Text = text
-                b.TextColor3 = Theme.Text
-                b.Font = Enum.Font.Gotham
+                b.TextColor3 = textColor or Theme.Text
+                b.Font = Enum.Font.GothamMedium
                 b.TextSize = 13
                 b.AutoButtonColor = false
                 b.Parent = inner
@@ -326,7 +328,7 @@ function AstralLib:CreateWindow(config)
                 b.MouseButton1Click:Connect(cb or function() end)
                 return b
             end
-            function Section:CreateToggle(text, default, cb)
+            function Section:CreateToggle(text, default, cb, textColor)
                 local state = default or false
                 local holder = Instance.new("TextButton")
                 holder.Size = UDim2.new(1, 0, 0, 37)
@@ -340,8 +342,8 @@ function AstralLib:CreateWindow(config)
                 label.Position = UDim2.new(0, 12, 0, 0)
                 label.BackgroundTransparency = 1
                 label.Text = text
-                label.TextColor3 = Color3.fromRGB(255, 255, 255)
-                label.Font = Enum.Font.Gotham
+                label.TextColor3 = textColor or Theme.Text
+                label.Font = Enum.Font.GothamMedium
                 label.TextSize = 13
                 label.TextXAlignment = Enum.TextXAlignment.Left
                 label.Parent = holder
@@ -352,7 +354,7 @@ function AstralLib:CreateWindow(config)
                 track.Parent = holder
                 Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
                 local dot = Instance.new("Frame")
-                dot.Size = UDim2.new(0, 14, 0, 14)
+                dot.Size = UDim2.new(0, 12, 0, 12)
                 dot.Position = UDim2.new(0, 2, 0.5, -6)
                 dot.BackgroundColor3 = Theme.SubText
                 dot.Parent = track
@@ -369,13 +371,13 @@ function AstralLib:CreateWindow(config)
                 holder.MouseButton1Click:Connect(function() setState(not state, true) end)
                 return holder
             end
-            function Section:CreateLabel(text)
+            function Section:CreateLabel(text, textColor)
                 local lbl = Instance.new("TextLabel")
                 lbl.Size = UDim2.new(1, 0, 0, 30)
                 lbl.BackgroundColor3 = Theme.Element
                 lbl.Text = "  " .. text
-                lbl.TextColor3 = Theme.Text
-                lbl.Font = Enum.Font.Gotham
+                lbl.TextColor3 = textColor or Theme.Text
+                lbl.Font = Enum.Font.GothamMedium
                 lbl.TextSize = 13
                 lbl.TextXAlignment = Enum.TextXAlignment.Left
                 lbl.Parent = inner
