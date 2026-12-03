@@ -295,7 +295,7 @@ function AstralLib:CreateWindow(config)
                 t.Text = title
                 t.TextColor3 = Color3.fromRGB(255, 255, 255)
                 t.Font = Enum.Font.GothamBold
-                t.TextSize = 16
+                t.TextSize = 22
                 t.TextXAlignment = Enum.TextXAlignment.Left
                 t.LayoutOrder = -1
                 t.Parent = section
