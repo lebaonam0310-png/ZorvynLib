@@ -1,12 +1,13 @@
 -- ==========================================
--- ASTRAL LIB — Reusable UI Library
+-- ZORVYN LIB — Reusable UI Library (with Dropdown)
 -- Usage:
---   local Library = loadstring(game:HttpGet("RAW_URL"))()
+--   local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/lebaonam0310-png/ZorvynLib/main/ZorvynLib"))()
 --   local Window  = Library:CreateWindow({ Title = "My Hub", Size = UDim2.fromOffset(750,500) })
 --   local Tab     = Window:CreateTab("Farm")
 --   local Section = Tab:CreateSection("Auto")
 --   Section:CreateButton("Say hi", function() print("hi") end)
 --   Section:CreateToggle("Auto Farm", false, function(v) print(v) end)
+--   Section:CreateDropdown("Select Boss", {"Diamond", "Jeremy"}, "Diamond", function(v) print(v) end)
 -- ==========================================
 
 local Players        = game:GetService("Players")
@@ -19,12 +20,12 @@ local Theme = {
     Element       = Color3.fromRGB(28, 28, 31),
     ElementHover  = Color3.fromRGB(38, 38, 42),
     Accent        = Color3.fromRGB(255, 255, 255),
-    Text          = Color3.fromRGB(255, 255, 255),       -- pure white (giống redz Hub)
-    SubText       = Color3.fromRGB(208, 208, 208),      -- tab inactive sáng hơn (đỏ z Hub style)
-    Description   = Color3.fromRGB(140, 140, 140),      -- sub-description text
+    Text          = Color3.fromRGB(255, 255, 255),
+    SubText       = Color3.fromRGB(208, 208, 208),
+    Description   = Color3.fromRGB(140, 140, 140),
 }
 
-local AstralLib = {}
+local ZorvynLib = {}
 
 -- ---------- internal helpers ----------
 local function notify(parent, text)
@@ -61,13 +62,13 @@ local function notify(parent, text)
 end
 
 -- ---------- Window ----------
-function AstralLib:CreateWindow(config)
+function ZorvynLib:CreateWindow(config)
     config = config or {}
-    local titleText = config.Title or "Astral Hub"
+    local titleText = config.Title or "Zorvyn Hub"
     local targetSize = config.Size or UDim2.new(0, 750, 0, 500)
 
     local gui = Instance.new("ScreenGui")
-    gui.Name = "AstralLib_" .. tostring(math.random(1000,9999))
+    gui.Name = "ZorvynLib_" .. tostring(math.random(1000,9999))
     gui.ResetOnSpawn = false
     gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
     gui.Parent = PlayerGui
@@ -310,7 +311,6 @@ function AstralLib:CreateWindow(config)
 
             local Section = {}
             function Section:CreateButton(text, cb, textColor)
-                -- textColor optional: Color3.fromRGB(...)
                 local b = Instance.new("TextButton")
                 b.Size = UDim2.new(1, 0, 0, 37)
                 b.BackgroundColor3 = Theme.Element
@@ -328,6 +328,7 @@ function AstralLib:CreateWindow(config)
                 b.MouseButton1Click:Connect(cb or function() end)
                 return b
             end
+
             function Section:CreateToggle(text, default, cb, textColor)
                 local state = default or false
                 local holder = Instance.new("TextButton")
@@ -371,6 +372,7 @@ function AstralLib:CreateWindow(config)
                 holder.MouseButton1Click:Connect(function() setState(not state, true) end)
                 return holder
             end
+
             function Section:CreateLabel(text, textColor)
                 local lbl = Instance.new("TextLabel")
                 lbl.Size = UDim2.new(1, 0, 0, 30)
@@ -384,10 +386,219 @@ function AstralLib:CreateWindow(config)
                 Instance.new("UICorner", lbl).CornerRadius = UDim.new(0, 6)
                 return lbl
             end
+
+            function Section:CreateDropdown(text, options, default, cb, textColor)
+                local items = {}
+                if type(options) == "table" then
+                    for _, v in ipairs(options) do
+                        table.insert(items, tostring(v))
+                    end
+                end
+                if #items == 0 then
+                    table.insert(items, "None")
+                end
+
+                local selected = tostring(default or items[1])
+                local isOpen = false
+
+                local wrapper = Instance.new("Frame")
+                wrapper.Size = UDim2.new(1, 0, 0, 37)
+                wrapper.AutomaticSize = Enum.AutomaticSize.Y
+                wrapper.BackgroundTransparency = 1
+                wrapper.Parent = inner
+
+                local wLayout = Instance.new("UIListLayout", wrapper)
+                wLayout.Padding = UDim.new(0, 4)
+                wLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+                local header = Instance.new("TextButton")
+                header.Size = UDim2.new(1, 0, 0, 37)
+                header.BackgroundColor3 = Theme.Element
+                header.Text = ""
+                header.AutoButtonColor = false
+                header.LayoutOrder = 1
+                header.Parent = wrapper
+                Instance.new("UICorner", header).CornerRadius = UDim.new(0, 6)
+
+                local lblTitle = Instance.new("TextLabel")
+                lblTitle.Size = UDim2.new(0.45, -12, 1, 0)
+                lblTitle.Position = UDim2.new(0, 12, 0, 0)
+                lblTitle.BackgroundTransparency = 1
+                lblTitle.Text = text
+                lblTitle.TextColor3 = textColor or Theme.Text
+                lblTitle.Font = Enum.Font.GothamMedium
+                lblTitle.TextSize = 13
+                lblTitle.TextXAlignment = Enum.TextXAlignment.Left
+                lblTitle.Parent = header
+
+                local lblValue = Instance.new("TextLabel")
+                lblValue.Size = UDim2.new(0.55, -34, 1, 0)
+                lblValue.Position = UDim2.new(0.45, 0, 0, 0)
+                lblValue.BackgroundTransparency = 1
+                lblValue.Text = selected
+                lblValue.TextColor3 = Theme.SubText
+                lblValue.Font = Enum.Font.GothamBold
+                lblValue.TextSize = 12
+                lblValue.TextXAlignment = Enum.TextXAlignment.Right
+                lblValue.TextTruncate = Enum.TextTruncate.AtEnd
+                lblValue.Parent = header
+
+                local arrow = Instance.new("TextLabel")
+                arrow.Size = UDim2.new(0, 20, 1, 0)
+                arrow.Position = UDim2.new(1, -24, 0, 0)
+                arrow.BackgroundTransparency = 1
+                arrow.Text = "▾"
+                arrow.TextColor3 = Theme.Text
+                arrow.Font = Enum.Font.GothamBold
+                arrow.TextSize = 14
+                arrow.Parent = header
+
+                local listFrame = Instance.new("Frame")
+                listFrame.Size = UDim2.new(1, 0, 0, 0)
+                listFrame.BackgroundColor3 = Theme.Background
+                listFrame.BorderSizePixel = 0
+                listFrame.ClipsDescendants = true
+                listFrame.Visible = false
+                listFrame.LayoutOrder = 2
+                listFrame.Parent = wrapper
+                Instance.new("UICorner", listFrame).CornerRadius = UDim.new(0, 6)
+                local lStroke = Instance.new("UIStroke", listFrame)
+                lStroke.Color = Color3.fromRGB(40, 40, 45)
+                lStroke.Thickness = 1
+
+                local scroll = Instance.new("ScrollingFrame")
+                scroll.Size = UDim2.new(1, -8, 1, -8)
+                scroll.Position = UDim2.new(0, 4, 0, 4)
+                scroll.BackgroundTransparency = 1
+                scroll.BorderSizePixel = 0
+                scroll.ScrollBarThickness = 3
+                scroll.ScrollBarImageColor3 = Color3.fromRGB(60, 60, 68)
+                scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+                scroll.Parent = listFrame
+
+                local optLayout = Instance.new("UIListLayout", scroll)
+                optLayout.Padding = UDim.new(0, 4)
+                optLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+                local function setOpen(openState)
+                    isOpen = openState
+                    arrow.Text = isOpen and "▴" or "▾"
+                    local totalH = math.min(#items * 32 + (#items - 1) * 4 + 8, 150)
+                    if isOpen then
+                        listFrame.Visible = true
+                        TweenService:Create(listFrame, TweenInfo.new(0.18, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+                            Size = UDim2.new(1, 0, 0, totalH)
+                        }):Play()
+                    else
+                        local tw = TweenService:Create(listFrame, TweenInfo.new(0.15, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {
+                            Size = UDim2.new(1, 0, 0, 0)
+                        })
+                        tw:Play()
+                        tw.Completed:Connect(function()
+                            if not isOpen then
+                                listFrame.Visible = false
+                            end
+                        end)
+                    end
+                end
+
+                local function selectOption(val, fire)
+                    selected = tostring(val)
+                    lblValue.Text = selected
+                    if fire and cb then
+                        cb(selected)
+                    end
+                end
+
+                local function rebuildOptions()
+                    for _, child in ipairs(scroll:GetChildren()) do
+                        if child:IsA("TextButton") then
+                            child:Destroy()
+                        end
+                    end
+
+                    for idx, optName in ipairs(items) do
+                        local optBtn = Instance.new("TextButton")
+                        optBtn.Size = UDim2.new(1, 0, 0, 30)
+                        optBtn.BackgroundColor3 = (optName == selected) and Theme.ElementHover or Theme.Element
+                        optBtn.Text = "  " .. optName
+                        optBtn.TextColor3 = (optName == selected) and Theme.Text or Theme.SubText
+                        optBtn.Font = (optName == selected) and Enum.Font.GothamBold or Enum.Font.GothamMedium
+                        optBtn.TextSize = 12
+                        optBtn.TextXAlignment = Enum.TextXAlignment.Left
+                        optBtn.AutoButtonColor = false
+                        optBtn.LayoutOrder = idx
+                        optBtn.Parent = scroll
+                        Instance.new("UICorner", optBtn).CornerRadius = UDim.new(0, 5)
+
+                        optBtn.MouseEnter:Connect(function()
+                            TweenService:Create(optBtn, TweenInfo.new(0.12), { BackgroundColor3 = Theme.ElementHover }):Play()
+                        end)
+                        optBtn.MouseLeave:Connect(function()
+                            local active = (optName == selected)
+                            TweenService:Create(optBtn, TweenInfo.new(0.12), {
+                                BackgroundColor3 = active and Theme.ElementHover or Theme.Element
+                            }):Play()
+                        end)
+                        optBtn.MouseButton1Click:Connect(function()
+                            selectOption(optName, true)
+                            rebuildOptions()
+                            setOpen(false)
+                        end)
+                    end
+
+                    task.defer(function()
+                        scroll.CanvasSize = UDim2.new(0, 0, 0, optLayout.AbsoluteContentSize.Y)
+                        if isOpen then
+                            listFrame.Size = UDim2.new(1, 0, 0, math.min(#items * 32 + (#items - 1) * 4 + 8, 150))
+                        end
+                    end)
+                end
+
+                header.MouseEnter:Connect(function()
+                    TweenService:Create(header, TweenInfo.new(0.15), { BackgroundColor3 = Theme.ElementHover }):Play()
+                end)
+                header.MouseLeave:Connect(function()
+                    TweenService:Create(header, TweenInfo.new(0.15), { BackgroundColor3 = Theme.Element }):Play()
+                end)
+                header.MouseButton1Click:Connect(function()
+                    setOpen(not isOpen)
+                end)
+
+                rebuildOptions()
+
+                local DropdownApi = {}
+                function DropdownApi:Refresh(newList, keepCurrent)
+                    items = {}
+                    if type(newList) == "table" then
+                        for _, v in ipairs(newList) do
+                            table.insert(items, tostring(v))
+                        end
+                    end
+                    if #items == 0 then
+                        table.insert(items, "None")
+                    end
+                    if not keepCurrent or not table.find(items, selected) then
+                        selected = items[1]
+                        lblValue.Text = selected
+                    end
+                    rebuildOptions()
+                end
+                function DropdownApi:SetValue(val, fire)
+                    if table.find(items, tostring(val)) then
+                        selectOption(val, fire)
+                        rebuildOptions()
+                    end
+                end
+                function DropdownApi:GetValue()
+                    return selected
+                end
+                return DropdownApi
+            end
+
             return Section
         end
 
-        -- auto-select first tab
         if #tabButtons == 1 then
             tabButtons[1].BackgroundColor3 = Theme.ElementHover
             tabButtons[1].TextColor3 = Theme.Text
@@ -403,4 +614,4 @@ function AstralLib:CreateWindow(config)
     return Window
 end
 
-return AstralLib
+return ZorvynLib
