@@ -447,10 +447,10 @@ function ZorvynLib:CreateWindow(config)
                 arrow.Size = UDim2.new(0, 20, 1, 0)
                 arrow.Position = UDim2.new(1, -24, 0, 0)
                 arrow.BackgroundTransparency = 1
-                arrow.Text = "▾"
+                arrow.Text = "v"
                 arrow.TextColor3 = Theme.Text
                 arrow.Font = Enum.Font.GothamBold
-                arrow.TextSize = 14
+                arrow.TextSize = 13
                 arrow.Parent = header
 
                 local listFrame = Instance.new("Frame")
@@ -482,7 +482,7 @@ function ZorvynLib:CreateWindow(config)
 
                 local function setOpen(openState)
                     isOpen = openState
-                    arrow.Text = isOpen and "▴" or "▾"
+                    arrow.Text = isOpen and "^" or "v"
                     local totalH = math.min(#items * 32 + (#items - 1) * 4 + 8, 150)
                     if isOpen then
                         listFrame.Visible = true
