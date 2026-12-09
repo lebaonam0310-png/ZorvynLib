@@ -40,6 +40,7 @@ local BananaCatLib = {}
 local DEFAULT_LOGO = "rbxassetid://93136865364172"
 
 -- ---------- internal: notify ----------
+local notifyCounter = 0
 local function createNotifySystem(parent)
     local notifyHolder = Instance.new("Frame")
     notifyHolder.Name = "NotifyHolder"
@@ -49,12 +50,14 @@ local function createNotifySystem(parent)
     notifyHolder.Parent = parent
 
     local layout = Instance.new("UIListLayout")
-    layout.SortOrder = Enum.SortOrder.Reverse
+    layout.SortOrder = Enum.SortOrder.LayoutOrder  -- dùng LayoutOrder để sort
     layout.Padding = UDim.new(0, 6)
     layout.Parent = notifyHolder
 
     return function(text)
+        notifyCounter = notifyCounter - 1  -- newest có LayoutOrder thấp nhất -> hiện trên cùng
         local notif = Instance.new("TextLabel")
+        notif.LayoutOrder = notifyCounter
         notif.Size = UDim2.new(1, 0, 0, 38)
         notif.BackgroundColor3 = Theme.Element
         notif.BackgroundTransparency = 0.2
