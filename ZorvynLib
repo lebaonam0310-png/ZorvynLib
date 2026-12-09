@@ -404,7 +404,9 @@ function BananaCatLib:CreateWindow(config)
             TweenService:Create(Btn, TweenInfo.new(0.2), {TextColor3 = Color3.fromRGB(255, 255, 255)}):Play()
             activeTabBtn = Btn
 
-            local targetY = Btn.AbsolutePosition.Y - TabList.AbsolutePosition.Y + 9
+            -- Tính Y của indicator = (Y của button trong TabList) + (TabList offset trong LeftPanel) + 9 (center)
+            -- Phải cộng TabList.Position.Y.Offset (55) vì SlidingIndicator nằm trong LeftPanel, KHÔNG nằm trong TabList
+            local targetY = Btn.AbsolutePosition.Y - TabList.AbsolutePosition.Y + TabList.Position.Y.Offset + 9
             TweenService:Create(SlidingIndicator, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
                 Position = UDim2.new(0, 0, 0, targetY)
             }):Play()
