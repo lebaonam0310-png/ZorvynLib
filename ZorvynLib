@@ -236,6 +236,7 @@ function BananaCatLib:CreateWindow(config)
     TitleText.Size = UDim2.new(1, -60, 1, 0)
     TitleText.Position = UDim2.new(0, 15, 0, 0)
     TitleText.BackgroundTransparency = 1
+    TitleText.RichText = true          -- BẬT rich text để <font> tag hoạt động
     TitleText.Text = titleText
     TitleText.TextColor3 = Theme.Accent
     TitleText.Font = Enum.Font.GothamBold
@@ -330,6 +331,10 @@ function BananaCatLib:CreateWindow(config)
     local tabLayout = Instance.new("UIListLayout", TabList)
     tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
     tabLayout.Padding = UDim.new(0, 4)
+    -- Listener để update CanvasSize khi thêm tab button
+    tabLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        TabList.CanvasSize = UDim2.new(0, 0, 0, tabLayout.AbsoluteContentSize.Y + 8)
+    end)
 
     -- ===== RightPanel (content area) =====
     local RightPanel = Instance.new("Frame")
@@ -429,6 +434,9 @@ function BananaCatLib:CreateWindow(config)
         end
 
         table.insert(pages, Page)
+
+        -- Force update CanvasSize để tab hiện ra ngay
+        TabList.CanvasSize = UDim2.new(0, 0, 0, tabLayout.AbsoluteContentSize.Y + 8)
 
         -- ===== Tab object =====
         local Tab = {}
