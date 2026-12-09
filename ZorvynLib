@@ -280,18 +280,9 @@ function BananaCatLib:CreateWindow(config)
     searchStroke.Color = Theme.Stroke
     searchStroke.Thickness = 1
 
-    local SearchIcon = Instance.new("TextLabel")
-    SearchIcon.Size = UDim2.new(0, 30, 1, 0)
-    SearchIcon.Position = UDim2.new(0, 5, 0, 0)
-    SearchIcon.BackgroundTransparency = 1
-    SearchIcon.Text = ""
-    SearchIcon.TextColor3 = Theme.SubText
-    SearchIcon.TextSize = 14
-    SearchIcon.Parent = SearchFrame
-
     local SearchBar = Instance.new("TextBox")
-    SearchBar.Size = UDim2.new(1, -35, 1, 0)
-    SearchBar.Position = UDim2.new(0, 30, 0, 0)
+    SearchBar.Size = UDim2.new(1, -15, 1, 0)
+    SearchBar.Position = UDim2.new(0, 10, 0, 0)
     SearchBar.BackgroundTransparency = 1
     SearchBar.PlaceholderText = "Search..."
     SearchBar.Text = ""
@@ -305,11 +296,9 @@ function BananaCatLib:CreateWindow(config)
 
     SearchBar.Focused:Connect(function()
         TweenService:Create(searchStroke, TweenInfo.new(0.2), {Color = Theme.Accent, Thickness = 1.5}):Play()
-        TweenService:Create(SearchIcon, TweenInfo.new(0.2), {TextColor3 = Theme.Accent}):Play()
     end)
     SearchBar.FocusLost:Connect(function()
         TweenService:Create(searchStroke, TweenInfo.new(0.2), {Color = Theme.Stroke, Thickness = 1}):Play()
-        TweenService:Create(SearchIcon, TweenInfo.new(0.2), {TextColor3 = Theme.SubText}):Play()
     end)
 
     -- Sliding indicator
