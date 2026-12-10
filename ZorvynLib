@@ -527,13 +527,15 @@ function BananaCatLib:CreateWindow(config)
                 return Toggle
             end
 
-            -- Button (with Click button on right)
+            -- Button (toàn bộ container clickable)
             function SectionObj:CreateButton(text, callback)
-                local BtnContainer = Instance.new("Frame")
+                local BtnContainer = Instance.new("TextButton")
                 BtnContainer.Size = UDim2.new(1, -10, 0, 50)
                 BtnContainer.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
                 BtnContainer.BackgroundTransparency = 0.7
                 BtnContainer.BorderSizePixel = 0
+                BtnContainer.Text = ""
+                BtnContainer.AutoButtonColor = false
                 BtnContainer.Parent = Page
                 Instance.new("UICorner", BtnContainer).CornerRadius = UDim.new(0, 6)
 
@@ -548,7 +550,7 @@ function BananaCatLib:CreateWindow(config)
                 Title.TextXAlignment = Enum.TextXAlignment.Left
                 Title.Parent = BtnContainer
 
-                local ClickBtn = Instance.new("TextButton")
+                local ClickBtn = Instance.new("TextLabel")
                 ClickBtn.Size = UDim2.new(0, 80, 0, 26)
                 ClickBtn.Position = UDim2.new(1, -90, 0.5, -13)
                 ClickBtn.BackgroundColor3 = Theme.Accent
@@ -556,28 +558,33 @@ function BananaCatLib:CreateWindow(config)
                 ClickBtn.TextColor3 = Theme.Background
                 ClickBtn.Font = Enum.Font.GothamBold
                 ClickBtn.TextSize = 12
-                ClickBtn.AutoButtonColor = false
                 ClickBtn.Parent = BtnContainer
                 Instance.new("UICorner", ClickBtn).CornerRadius = UDim.new(1, 0)
                 local btnStroke = Instance.new("UIStroke", ClickBtn)
                 btnStroke.Color = Theme.AccentDim
                 btnStroke.Thickness = 2
 
-                ClickBtn.MouseEnter:Connect(function()
+                -- Hover effect trên toàn container
+                BtnContainer.MouseEnter:Connect(function()
+                    TweenService:Create(BtnContainer, TweenInfo.new(0.2), {BackgroundTransparency = 0.5}):Play()
                     TweenService:Create(ClickBtn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.AccentDim}):Play()
                 end)
-                ClickBtn.MouseLeave:Connect(function()
+                BtnContainer.MouseLeave:Connect(function()
+                    TweenService:Create(BtnContainer, TweenInfo.new(0.2), {BackgroundTransparency = 0.7}):Play()
                     TweenService:Create(ClickBtn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.Accent}):Play()
                 end)
-                ClickBtn.MouseButton1Down:Connect(function()
+                BtnContainer.MouseButton1Down:Connect(function()
+                    TweenService:Create(BtnContainer, TweenInfo.new(0.1), {BackgroundTransparency = 0.3}):Play()
                     TweenService:Create(ClickBtn, TweenInfo.new(0.1), {BackgroundColor3 = Theme.AccentDark}):Play()
                 end)
-                ClickBtn.MouseButton1Up:Connect(function()
+                BtnContainer.MouseButton1Up:Connect(function()
+                    TweenService:Create(BtnContainer, TweenInfo.new(0.1), {BackgroundTransparency = 0.5}):Play()
                     TweenService:Create(ClickBtn, TweenInfo.new(0.1), {BackgroundColor3 = Theme.AccentDim}):Play()
                 end)
-                ClickBtn.MouseButton1Click:Connect(function() if callback then callback() end end)
+                -- Click vào BẤT KỲ ĐÂU trong container -> fire callback
+                BtnContainer.MouseButton1Click:Connect(function() if callback then callback() end end)
 
-                return ClickBtn
+                return BtnContainer
             end
 
             -- Single-select dropdown
