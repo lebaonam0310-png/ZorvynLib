@@ -916,7 +916,7 @@ function Library.CreateMain(mainConfig)
             if ctrlRow:IsA("Frame") then
                 local pageFrame = mainPageContainer:FindFirstChild("Page" .. (ctrlRow.LayoutOrder + 1))
                 if pageFrame then
-                    ctrlRow.Visible = pageFrame.Visible
+                    ctrlRow.Visible = table.find(matchingPages, pageFrame) ~= nil
                 end
             end
         end
