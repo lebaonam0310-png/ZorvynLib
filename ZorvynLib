@@ -470,7 +470,8 @@ local function createNotificationFrame(notiConfig)
 
     notiInner.Name = "Noticontainer"
     notiInner.Parent = notiFrame
-    notiInner.Position = UDim2.new(0, 0, 0, 42)
+    -- Start below the visible notification area; animate upward on entry.
+    notiInner.Position = UDim2.new(0, 0, 0, 64)
     notiInner.Size = UDim2.new(1, 0, 1, 6)
     notiInner.AutomaticSize = Enum.AutomaticSize.Y
     notiInner.BackgroundColor3 = getgenv().UIColor["Background 3 Color"]
@@ -562,9 +563,10 @@ local function createNotificationFrame(notiConfig)
     local function closeNoti()
         if notificationClosing or not notiFrame.Parent then return end
         notificationClosing = true
+        -- Exit in the opposite direction: move the notification downward.
         local exitTween = TweenService:Create(notiInner,
-            TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
-            {Position = UDim2.new(0, 0, 0, 42)})
+            TweenInfo.new(0.42, Enum.EasingStyle.Quint, Enum.EasingDirection.In),
+            {Position = UDim2.new(0, 0, 0, 64)})
         exitTween:Play()
         exitTween.Completed:Once(function()
             if notiFrame and notiFrame.Parent then
@@ -573,9 +575,9 @@ local function createNotificationFrame(notiConfig)
         end)
     end
 
-    -- Slide up from below into the notification stack.
+    -- Slide the notification upward from below into its final position.
     local notiEnterTween = TweenService:Create(notiInner,
-        TweenInfo.new(0.38, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+        TweenInfo.new(0.48, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
         {Position = UDim2.new(0, 0, 0, 0)})
     notiEnterTween:Play()
 
