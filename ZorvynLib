@@ -900,8 +900,13 @@ function Library.CreateMain(mainConfig)
                     end
                 end
 
-                pageFrame.Visible = (query == "") or pageMatched
-                if pageFrame.Visible then
+                local hasPageMatch = (query == "") or pageMatched
+
+                -- Không ẩn toàn bộ trang UI
+                pageFrame.Visible = true
+
+                -- Chỉ đưa trang có kết quả vào danh sách tìm kiếm
+                if hasPageMatch then
                     table.insert(matchingPages, pageFrame)
                 end
             end
