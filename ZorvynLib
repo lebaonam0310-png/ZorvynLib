@@ -470,7 +470,7 @@ local function createNotificationFrame(notiConfig)
 
     notiInner.Name = "Noticontainer"
     notiInner.Parent = notiFrame
-    notiInner.Position = UDim2.new(0, 0, 0, -42)
+    notiInner.Position = UDim2.new(0, 0, 0, 42)
     notiInner.Size = UDim2.new(1, 0, 1, 6)
     notiInner.AutomaticSize = Enum.AutomaticSize.Y
     notiInner.BackgroundColor3 = getgenv().UIColor["Background 3 Color"]
@@ -573,10 +573,11 @@ local function createNotificationFrame(notiConfig)
         end)
     end
 
-    -- Slide in from above and settle downward into the notification stack.
-    TweenService:Create(notiInner,
-        TweenInfo.new(0.32, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
-        {Position = UDim2.new(0, 0, 0, 0)}):Play()
+    -- Slide up from below into the notification stack.
+    local notiEnterTween = TweenService:Create(notiInner,
+        TweenInfo.new(0.38, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+        {Position = UDim2.new(0, 0, 0, 0)})
+    notiEnterTween:Play()
 
     notiCloseBtn.MouseEnter:Connect(function()
         TweenService:Create(notiCloseIcon, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {
@@ -1454,6 +1455,21 @@ function Library.CreateMain(mainConfig)
                 NumberSequenceKeypoint.new(1,    1),
             })
             underlineGradient.Parent = sectionUnderline
+
+            -- Section entrance: soft fade + underline reveal.
+            local sectionTargetTransparency = sectionFrame.BackgroundTransparency
+            sectionFrame.BackgroundTransparency = 1
+            sectionUnderline.Size = UDim2.new(0, 0, 0, 2)
+            TweenService:Create(
+                sectionFrame,
+                TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                {BackgroundTransparency = sectionTargetTransparency}
+            ):Play()
+            TweenService:Create(
+                sectionUnderline,
+                TweenInfo.new(0.42, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+                {Size = UDim2.new(1, -10, 0, 2)}
+            ):Play()
 
             sectionListLayout.Name = "SectionList"
             sectionListLayout.Parent = sectionFrame
