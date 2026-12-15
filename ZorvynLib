@@ -107,6 +107,17 @@ local YellowTheme = {
 -- Select active theme based on T1 flag in getgenv()
 local useRedTheme = getgenv().T1
 getgenv().UIColor = useRedTheme and RedTheme or YellowTheme
+-- Smooth default animation timings (the original theme used 0 = instant).
+local animationDefaults = {
+    ["Tween Animation 1 Speed"] = 0.22,
+    ["Tween Animation 2 Speed"] = 0.28,
+    ["Tween Animation 3 Speed"] = 0.16,
+}
+for key, duration in pairs(animationDefaults) do
+    if not getgenv().UIColor[key] or getgenv().UIColor[key] <= 0 then
+        getgenv().UIColor[key] = duration
+    end
+end
 getgenv().UIToggled = false
 
 -- ----------------------------------------------------------------
@@ -279,17 +290,45 @@ buttonCorner.CornerRadius = UDim.new(1, 0)
 -- Library.ToggleUI / DestroyUI
 -- ----------------------------------------------------------------
 function Library.ToggleUI()
-    getgenv().UIToggled = not getgenv().UIToggled
+    local opening = not getgenv().UIToggled
+    getgenv().UIToggled = opening
     local size = getLogoSize()
-    TweenService:Create(logoImage, TweenInfo.new(0), {Size = UDim2.new(0, size, 0, size)}):Play()
-    TweenService:Create(buttonFrame, TweenInfo.new(0), {
-        BackgroundTransparency = getgenv().UIToggled and 0 or 0.25,
+    TweenService:Create(logoImage, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+        Size = UDim2.new(0, size, 0, size)
+    }):Play()
+    TweenService:Create(buttonFrame, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        BackgroundTransparency = opening and 0 or 0.25,
     }):Play()
 
-    if game.CoreGui:FindFirstChild("Nousigi Hub GUI") then
-        for _, child in ipairs(game.CoreGui:GetChildren()) do
-            if child.Name == "Nousigi Hub GUI" then
-                child.Enabled = getgenv().UIToggled
+    local gui = game.CoreGui:FindFirstChild("Nousigi Hub GUI")
+    local main = GuiObjects.MainFrame
+    if gui then
+        if opening then
+            gui.Enabled = true
+            if main then
+                local targetSize = UDim2.new(0, 760, 0, 480)
+                main.Visible = true
+                main.Size = UDim2.new(0, 710, 0, 440)
+                main.Position = UDim2.new(0.5, 0, 0.5, 18)
+                TweenService:Create(main, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                    Size = targetSize,
+                    Position = UDim2.new(0.5, 0, 0.5, 0),
+                }):Play()
+            end
+        else
+            if main then
+                local tween = TweenService:Create(main, TweenInfo.new(0.20, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+                    Size = UDim2.new(0, 710, 0, 440),
+                    Position = UDim2.new(0.5, 0, 0.5, 18),
+                })
+                tween:Play()
+                tween.Completed:Once(function()
+                    if not getgenv().UIToggled and gui.Parent then
+                        gui.Enabled = false
+                    end
+                end)
+            else
+                gui.Enabled = false
             end
         end
     end
@@ -359,6 +398,17 @@ RunService.RenderStepped:Connect(function()
     end
 end)
 
+floatingButton.MouseEnter:Connect(function()
+    TweenService:Create(logoImage, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        Rotation = 8,
+    }):Play()
+end)
+floatingButton.MouseLeave:Connect(function()
+    TweenService:Create(logoImage, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        Rotation = 0,
+    }):Play()
+end)
+
 floatingButton.MouseButton1Click:Connect(function()
     Library.ToggleUI()
 end)
@@ -420,7 +470,7 @@ local function createNotificationFrame(notiConfig)
 
     notiInner.Name = "Noticontainer"
     notiInner.Parent = notiFrame
-    notiInner.Position = UDim2.new(1, 0, 0, 0)
+    notiInner.Position = UDim2.new(0, 0, 0, -42)
     notiInner.Size = UDim2.new(1, 0, 1, 6)
     notiInner.AutomaticSize = Enum.AutomaticSize.Y
     notiInner.BackgroundColor3 = getgenv().UIColor["Background 3 Color"]
@@ -508,14 +558,24 @@ local function createNotificationFrame(notiConfig)
         notiDescLabel.TextWrapped = true
     end
 
+    local notificationClosing = false
     local function closeNoti()
-        TweenService:Create(notiInner, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
-            {Position = UDim2.new(1, 0, 0, 0)}):Play()
-        wait(0.25)
-        notiFrame:Destroy()
+        if notificationClosing or not notiFrame.Parent then return end
+        notificationClosing = true
+        local exitTween = TweenService:Create(notiInner,
+            TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+            {Position = UDim2.new(0, 0, 0, 42)})
+        exitTween:Play()
+        exitTween.Completed:Once(function()
+            if notiFrame and notiFrame.Parent then
+                notiFrame:Destroy()
+            end
+        end)
     end
 
-    TweenService:Create(notiInner, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+    -- Slide in from above and settle downward into the notification stack.
+    TweenService:Create(notiInner,
+        TweenInfo.new(0.32, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
         {Position = UDim2.new(0, 0, 0, 0)}):Play()
 
     notiCloseBtn.MouseEnter:Connect(function()
@@ -530,7 +590,6 @@ local function createNotificationFrame(notiConfig)
     end)
 
     notiCloseBtn.MouseButton1Click:Connect(function()
-        wait(0.25)
         closeNoti()
     end)
 
@@ -592,6 +651,8 @@ function Library.CreateMain(mainConfig)
     mainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
     mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
     mainFrame.Size = UDim2.new(0, 760, 0, 480)
+    mainFrame.Visible = true
+    GuiObjects.MainFrame = mainFrame
     makeDraggable(topBar, mainFrame)
 
     borderImage.Name = "maingui"
