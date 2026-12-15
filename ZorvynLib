@@ -560,13 +560,32 @@ local function createNotificationFrame(notiConfig)
     end
 
     local notificationClosing = false
+    local notiEnterTween
+
     local function closeNoti()
         if notificationClosing or not notiFrame.Parent then return end
         notificationClosing = true
-        -- Exit in the opposite direction: move the notification downward.
-        local exitTween = TweenService:Create(notiInner,
-            TweenInfo.new(0.42, Enum.EasingStyle.Quint, Enum.EasingDirection.In),
-            {Position = UDim2.new(0, 0, 0, 64)})
+
+        -- Stop any still-running entrance tween so it cannot pull the
+        -- notification back upward while the exit animation is playing.
+        if notiEnterTween then
+            notiEnterTween:Cancel()
+        end
+
+        -- Roblox positive Y is DOWN. Move the whole inner notification
+        -- below its current position, then destroy the clipped outer frame.
+        local currentY = notiInner.Position.Y.Offset
+        local travel = math.max(notiInner.AbsoluteSize.Y + 24, 64)
+        local exitTween = TweenService:Create(
+            notiInner,
+            TweenInfo.new(0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.In),
+            {Position = UDim2.new(
+                notiInner.Position.X.Scale,
+                notiInner.Position.X.Offset,
+                notiInner.Position.Y.Scale,
+                currentY + travel
+            )}
+        )
         exitTween:Play()
         exitTween.Completed:Once(function()
             if notiFrame and notiFrame.Parent then
@@ -575,10 +594,12 @@ local function createNotificationFrame(notiConfig)
         end)
     end
 
-    -- Slide the notification upward from below into its final position.
-    local notiEnterTween = TweenService:Create(notiInner,
+    -- Enter from below: positive Y offset -> zero (upward movement).
+    notiEnterTween = TweenService:Create(
+        notiInner,
         TweenInfo.new(0.48, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-        {Position = UDim2.new(0, 0, 0, 0)})
+        {Position = UDim2.new(0, 0, 0, 0)}
+    )
     notiEnterTween:Play()
 
     notiCloseBtn.MouseEnter:Connect(function()
