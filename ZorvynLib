@@ -854,79 +854,70 @@ function Library.CreateMain(mainConfig)
 
     local lastJumpedPage = nil
     searchBox:GetPropertyChangedSignal("Text"):Connect(function()
-        local query = string.lower(searchBox.Text)
+        local query = string.lower(searchBox.Text or "")
         local matchingPages = {}
 
-        for _, pageFrame in pairs(mainPageContainer:GetChildren()) do
+        -- Search only filters section/function content. It must never hide
+        -- the main window, page frames, or the page buttons in the sidebar.
+        for _, pageFrame in ipairs(mainPageContainer:GetChildren()) do
             if pageFrame:IsA("Frame") and pageFrame:FindFirstChild("PageList") then
+                pageFrame.Visible = true
                 local pageMatched = false
 
-                for _, sectionFrame in pairs(pageFrame.PageList:GetChildren()) do
-                    if not sectionFrame:IsA("UIListLayout") then
-                        local sectionMatched = false
+                for _, sectionFrame in ipairs(pageFrame.PageList:GetChildren()) do
+                    if sectionFrame:IsA("Frame") then
                         local topsec = sectionFrame:FindFirstChild("Topsec")
                         local sectionTitleLabel = topsec and topsec:FindFirstChild("Sectiontitle")
+                        local sectionTitleMatched = query ~= "" and sectionTitleLabel
+                            and string.find(string.lower(sectionTitleLabel.Text or ""), query, 1, true) ~= nil
+                        local sectionMatched = (query == "") or sectionTitleMatched
 
-                        if sectionTitleLabel and query ~= ""
-                        and string.find(string.lower(sectionTitleLabel.Text), query, 1, true) then
-                            sectionMatched = true
-                            for _, child in pairs(sectionFrame:GetChildren()) do
-                                if child:IsA("Frame") then
-                                    child.Visible = true
-                                end
-                            end
-                        end
-
-                        for _, rowFrame in pairs(sectionFrame:GetChildren()) do
+                        for _, rowFrame in ipairs(sectionFrame:GetChildren()) do
                             if rowFrame:IsA("Frame") and rowFrame.Name ~= "Topsec" then
-                                local rowMatched = false
-                                for _, lbl in ipairs(getAllTextLabels(rowFrame)) do
-                                    if string.find(string.lower(lbl.Text), query, 1, true) then
-                                        rowMatched = true
-                                        break
+                                local rowMatched = sectionTitleMatched or query == ""
+                                if not rowMatched then
+                                    for _, lbl in ipairs(getAllTextLabels(rowFrame)) do
+                                        if string.find(string.lower(lbl.Text or ""), query, 1, true) then
+                                            rowMatched = true
+                                            break
+                                        end
                                     end
                                 end
-                                rowFrame.Visible = (query == "") or rowMatched
-                                if rowFrame.Visible then
+                                rowFrame.Visible = rowMatched
+                                if rowMatched then
                                     sectionMatched = true
                                 end
                             end
                         end
 
-                        sectionFrame.Visible = (query == "") or sectionMatched
-                        if sectionFrame.Visible then
+                        sectionFrame.Visible = sectionMatched
+                        if sectionMatched then
                             pageMatched = true
                         end
                     end
                 end
 
-                -- Keep every page frame alive so an empty search never hides the UI layout.
-                -- Only sections/functions are filtered; an unmatched search leaves a blank content area.
-                local hasPageMatch = (query == "") or pageMatched
-                pageFrame.Visible = true
-                if hasPageMatch then
+                if query == "" or pageMatched then
                     table.insert(matchingPages, pageFrame)
                 end
             end
         end
 
-        for _, ctrlRow in pairs(controlListScroll:GetChildren()) do
-            if ctrlRow:IsA("Frame") then
-                local pageFrame = mainPageContainer:FindFirstChild("Page" .. (ctrlRow.LayoutOrder + 1))
-                if pageFrame then
-                    -- Keep the sidebar navigation visible even when this page has no search result.
-                    ctrlRow.Visible = true
-                end
+        -- Keep every navigation tab visible, including when there are no hits.
+        for _, ctrlRow in ipairs(controlListScroll:GetChildren()) do
+            if ctrlRow:IsA("Frame") and ctrlRow.Name ~= "UIListLayout" then
+                ctrlRow.Visible = true
             end
         end
 
         if query == "" then
-            if lastJumpedPage then
+            if lastJumpedPage and lastJumpedPage.Parent then
                 pageLayout:JumpTo(lastJumpedPage)
             end
             return
         end
 
+        -- Only auto-navigate when there is exactly one page with results.
         if #matchingPages == 1 then
             pageLayout:JumpTo(matchingPages[1])
         end
