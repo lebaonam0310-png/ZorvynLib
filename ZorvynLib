@@ -575,7 +575,7 @@ local function createNotificationFrame(notiConfig)
         -- Roblox positive Y is DOWN. Move the whole inner notification
         -- below its current position, then destroy the clipped outer frame.
         local currentY = notiInner.Position.Y.Offset
-        local travel = math.max(notiInner.AbsoluteSize.Y + 24, 64)
+        local travel = math.max(notiInner.AbsoluteSize.Y - 24, 64)
         local exitTween = TweenService:Create(
             notiInner,
             TweenInfo.new(0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.In),
@@ -583,7 +583,7 @@ local function createNotificationFrame(notiConfig)
                 notiInner.Position.X.Scale,
                 notiInner.Position.X.Offset,
                 notiInner.Position.Y.Scale,
-                currentY + travel
+                currentY - travel
             )}
         )
         exitTween:Play()
