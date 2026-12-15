@@ -900,12 +900,10 @@ function Library.CreateMain(mainConfig)
                     end
                 end
 
+                -- Keep every page frame alive so an empty search never hides the UI layout.
+                -- Only sections/functions are filtered; an unmatched search leaves a blank content area.
                 local hasPageMatch = (query == "") or pageMatched
-
-                -- Không ẩn toàn bộ trang UI
                 pageFrame.Visible = true
-
-                -- Chỉ đưa trang có kết quả vào danh sách tìm kiếm
                 if hasPageMatch then
                     table.insert(matchingPages, pageFrame)
                 end
@@ -916,7 +914,8 @@ function Library.CreateMain(mainConfig)
             if ctrlRow:IsA("Frame") then
                 local pageFrame = mainPageContainer:FindFirstChild("Page" .. (ctrlRow.LayoutOrder + 1))
                 if pageFrame then
-                    ctrlRow.Visible = table.find(matchingPages, pageFrame) ~= nil
+                    -- Keep the sidebar navigation visible even when this page has no search result.
+                    ctrlRow.Visible = true
                 end
             end
         end
@@ -1266,7 +1265,6 @@ function Library.CreateMain(mainConfig)
             sectionUnderline.BorderSizePixel = 0
             sectionUnderline.Position = UDim2.new(0.5, 0, 1, -2)
             sectionUnderline.Size = UDim2.new(1, -10, 0, 2)
-            sectionUnderline.BackgroundColor3 = customColor or getgenv().UIColor["Section Underline Color"]
             sectionUnderline.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 
             local sectionStroke = Instance.new("UIStroke")
