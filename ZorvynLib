@@ -1376,81 +1376,6 @@ local function CreatePage(pageConfig)
         local collapsedSize = nil
         local isCollapsed = false
 
-        if canToggleVisibility then
-            local visibilityFrame  = Instance.new("Frame")
-            local visibilityCorner = Instance.new("UICorner")
-            local visibleIcon     = Instance.new("ImageButton")
-            local hiddenIcon      = Instance.new("ImageButton")
-            local visibilityBtn   = Instance.new("TextButton")
-
-            visibilityBtn.Name = "VisibilityButton"
-            visibilityBtn.Parent = sectionTopBar
-            visibilityBtn.AnchorPoint = Vector2.new(1, 0.5)
-            visibilityBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-            visibilityBtn.BackgroundTransparency = 1
-            visibilityBtn.BorderColor3 = Color3.fromRGB(0, 0, 0)
-            visibilityBtn.BorderSizePixel = 0
-            visibilityBtn.Font = Enum.Font.SourceSans
-            visibilityBtn.Text = ""
-            visibilityBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
-            visibilityBtn.TextSize = 14
-            visibilityBtn.ZIndex = 2
-            visibilityBtn.Position = UDim2.new(1, -5, 0.5, 0)
-            visibilityBtn.Size = UDim2.new(0, 20, 0, 20)
-
-            visibilityFrame.Name = "VisibilitySectionFrame"
-            visibilityFrame.Parent = sectionTopBar
-            visibilityFrame.AnchorPoint = Vector2.new(1, 0.5)
-            visibilityFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-            visibilityFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
-            visibilityFrame.BorderSizePixel = 0
-            visibilityFrame.Position = UDim2.new(1, -12, 0.5, 0)
-            visibilityFrame.Size = UDim2.new(0, 20, 0, 20)
-            visibilityCorner.CornerRadius = UDim.new(0, 4)
-            visibilityCorner.Name = "VisibilitySectionFrameCorner"
-            visibilityCorner.Parent = visibilityFrame
-
-            visibleIcon.Name = "visibility"
-            visibleIcon.Parent = visibilityFrame
-            visibleIcon.AnchorPoint = Vector2.new(0.5, 0.5)
-            visibleIcon.BackgroundTransparency = 1
-            visibleIcon.LayoutOrder = 4
-            visibleIcon.Position = UDim2.new(0.5, 0, 0.5, 0)
-            visibleIcon.Size = UDim2.new(1, -4, 1, -4)
-            visibleIcon.ZIndex = 2
-            visibleIcon.Image = "rbxassetid://3926307971"
-            visibleIcon.ImageRectOffset = Vector2.new(84, 44)
-            visibleIcon.ImageRectSize = Vector2.new(36, 36)
-            visibleIcon.ImageTransparency = 1
-
-            hiddenIcon.Name = "visibility_off"
-            hiddenIcon.Parent = visibilityFrame
-            hiddenIcon.AnchorPoint = Vector2.new(0.5, 0.5)
-            hiddenIcon.BackgroundTransparency = 1
-            hiddenIcon.LayoutOrder = 4
-            hiddenIcon.Position = UDim2.new(0.5, 0, 0.5, 0)
-            hiddenIcon.Size = UDim2.new(1, -4, 1, -4)
-            hiddenIcon.ZIndex = 2
-            hiddenIcon.Image = "rbxassetid://3926307971"
-            hiddenIcon.ImageRectOffset = Vector2.new(564, 44)
-            hiddenIcon.ImageRectSize = Vector2.new(36, 36)
-            hiddenIcon.ImageTransparency = 0
-
-            visibilityBtn.MouseButton1Down:Connect(function()
-                isCollapsed = not isCollapsed
-                TweenService:Create(visibleIcon,
-                    TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"] / 2),
-                    {ImageTransparency = isCollapsed and 0 or 1}):Play()
-                wait(getgenv().UIColor["Tween Animation 1 Speed"] / 4)
-                TweenService:Create(hiddenIcon,
-                    TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"] / 2),
-                    {ImageTransparency = isCollapsed and 1 or 0}):Play()
-                TweenService:Create(sectionFrame,
-                    TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
-                    {Size = UDim2.new(1, -5, 0, isCollapsed and collapsedSize or 30)}):Play()
-            end)
-        end
-
         if addGap then
             local sectionGap = Instance.new("Frame")
             sectionGap.Name = "SectionGap"
@@ -1489,9 +1414,8 @@ local function CreatePage(pageConfig)
         sectionListLayout.Padding = UDim.new(0, 5)
 
         sectionListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-            if not canToggleVisibility then
-                sectionFrame.Size = UDim2.new(1, -5, 0, sectionListLayout.AbsoluteContentSize.Y + 5)
-            end
+    sectionFrame.Size = UDim2.new(1, -5, 0, sectionListLayout.AbsoluteContentSize.Y + 5)
+end)
             collapsedSize = sectionListLayout.AbsoluteContentSize.Y + 5
             if isCollapsed then
                 TweenService:Create(sectionFrame,
