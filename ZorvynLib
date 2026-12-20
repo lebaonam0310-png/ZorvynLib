@@ -555,14 +555,10 @@ local function closeNoti()
     if notificationClosing or not notiFrame.Parent then return end
     notificationClosing = true
 
-    -- Stop any still-running entrance tween so it cannot pull the
-    -- notification back upward while the exit animation is playing.
     if notiEnterTween then
         notiEnterTween:Cancel()
     end
 
-    -- Roblox positive Y is DOWN. Move the whole inner notification
-    -- below its current position, then destroy the clipped outer frame.
     local currentY = notiInner.Position.Y.Offset
     local travel = math.max(notiInner.AbsoluteSize.Y + 24, 64)
     local exitTween = TweenService:Create(
@@ -583,7 +579,6 @@ local function closeNoti()
     end)
 end
 
--- Enter from below: positive Y offset -> zero (upward movement).
 notiEnterTween = TweenService:Create(
     notiInner,
     TweenInfo.new(0.48, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
@@ -931,8 +926,6 @@ searchBox:GetPropertyChangedSignal("Text"):Connect(function()
     local query = string.lower(searchBox.Text or "")
     local matchingPages = {}
 
-    -- Search only filters section/function content. It must never hide
-    -- the main window, page frames, or the page buttons in the sidebar.
     for _, pageFrame in ipairs(mainPageContainer:GetChildren()) do
         if pageFrame:IsA("Frame") and pageFrame:FindFirstChild("PageList") then
             pageFrame.Visible = true
@@ -977,7 +970,6 @@ searchBox:GetPropertyChangedSignal("Text"):Connect(function()
         end
     end
 
-    -- Keep every navigation tab visible, including when there are no hits.
     for _, ctrlRow in ipairs(controlListScroll:GetChildren()) do
         if ctrlRow:IsA("Frame") and ctrlRow.Name ~= "UIListLayout" then
             ctrlRow.Visible = true
@@ -991,7 +983,6 @@ searchBox:GetPropertyChangedSignal("Text"):Connect(function()
         return
     end
 
-    -- Only auto-navigate when there is exactly one page with results.
     if #matchingPages == 1 then
         pageLayout:JumpTo(matchingPages[1])
     end
@@ -1290,7 +1281,7 @@ local function CreatePage(pageConfig)
     -- ============================================================
     -- CreateSection: add a section to the page, returns control builder
     -- ============================================================
-    local function CreateSection(sectionTitle, canToggleVisibility, addGap, customColor)
+    local function CreateSection(sectionTitle, _canToggleVisibility, addGap, customColor)
         local sectionFrame        = Instance.new("Frame")
         local sectionCorner       = Instance.new("UICorner")
         local sectionTopBar       = Instance.new("Frame")
@@ -1373,9 +1364,6 @@ local function CreatePage(pageConfig)
         underlineShadow.AnchorPoint = Vector2.new(0.5, 0.5)
         underlineShadow.ZIndex = sectionUnderline.ZIndex - 1
 
-        local collapsedSize = nil
-        local isCollapsed = false
-
         if addGap then
             local sectionGap = Instance.new("Frame")
             sectionGap.Name = "SectionGap"
@@ -1393,7 +1381,6 @@ local function CreatePage(pageConfig)
         })
         underlineGradient.Parent = sectionUnderline
 
-        -- Section entrance: soft fade + underline reveal.
         local sectionTargetTransparency = sectionFrame.BackgroundTransparency
         sectionFrame.BackgroundTransparency = 1
         sectionUnderline.Size = UDim2.new(0, 0, 0, 2)
@@ -1414,14 +1401,7 @@ local function CreatePage(pageConfig)
         sectionListLayout.Padding = UDim.new(0, 5)
 
         sectionListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-    sectionFrame.Size = UDim2.new(1, -5, 0, sectionListLayout.AbsoluteContentSize.Y + 5)
-end)
-            collapsedSize = sectionListLayout.AbsoluteContentSize.Y + 5
-            if isCollapsed then
-                TweenService:Create(sectionFrame,
-                    TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
-                    {Size = UDim2.new(1, -5, 0, collapsedSize)}):Play()
-            end
+            sectionFrame.Size = UDim2.new(1, -5, 0, sectionListLayout.AbsoluteContentSize.Y + 5)
         end)
 
         local Section = {}
@@ -1843,7 +1823,6 @@ end)
             local isSearchable   = dropdownConfig.Search or false
             local isMultiSelect  = dropdownConfig.Selected or false
             local isSliderDropdown = dropdownConfig.Slider or false
-            local useSliderRelease = dropdownConfig.SliderRelease or false
             local defaultValue   = dropdownConfig.Default
             local isPriority     = dropdownConfig.Priority or false
             callback = callback or function() end
@@ -1930,7 +1909,6 @@ end)
 
             local function setTextBoxText(text)
                 if isMultiSelect then
-                    -- handled per-mode below
                 elseif isSearchable then
                     dropdownTextBox.PlaceholderColor3 = getgenv().UIColor["Placeholder Text Color"]
                     dropdownTextBox.PlaceholderText = dropdownTitle .. ": " .. tostring(text or "")
@@ -2680,7 +2658,6 @@ end)
         function Section.CreateBind(bindConfig, callback)
             local bindTitle    = tostring(bindConfig.Title)
             local bindName     = bindTitle or ""
-            local bindKey      = bindConfig.Key
             local currentBinding = bindConfig.Default or bindConfig.Key
             local bindingType  = tostring(currentBinding):match("UserInputType") and "UserInputType" or "KeyCode"
             callback = callback or function() end
