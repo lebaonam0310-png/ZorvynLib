@@ -903,6 +903,7 @@ function Library.CreateMain(mainConfig)
     searchIconFrame.Name = "SearchFrame"
     searchIconFrame.Parent = pageSearchBar
     searchIconFrame.BackgroundTransparency = 1
+    searchIconFrame.Visible = false
     searchIconFrame.Size = UDim2.new(0, 25, 1, 0)
 
     searchIcon.Name = "SearchIcon"
@@ -911,7 +912,7 @@ function Library.CreateMain(mainConfig)
     searchIcon.Position = UDim2.new(0.5, 0, 0.5, 0)
     searchIcon.Size = UDim2.new(0, 16, 0, 16)
     searchIcon.BackgroundTransparency = 1
-    searchIcon.Image = "rbxassetid://8154282545"
+    searchIcon.Image = ""
     searchIcon.ImageColor3 = getgenv().UIColor["Search Icon Color"]
 
     searchBox.Name = "SearchBox"
@@ -1200,6 +1201,7 @@ function Library.CreateMain(mainConfig)
         searchIconFrame.Parent = pageSearchBar
         searchIconFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
         searchIconFrame.BackgroundTransparency = 1
+        searchIconFrame.Visible = false
         searchIconFrame.Size = UDim2.new(0, 20, 0, 20)
 
         searchIcon.Name = "SearchIcon"
@@ -1209,7 +1211,7 @@ function Library.CreateMain(mainConfig)
         searchIcon.BackgroundTransparency = 1
         searchIcon.Position = UDim2.new(0.5, 0, 0.5, 0)
         searchIcon.Size = UDim2.new(0, 16, 0, 16)
-        searchIcon.Image = "rbxassetid://8154282545"
+        searchIcon.Image = ""
         searchIcon.ImageColor3 = getgenv().UIColor["Search Icon Color"]
 
         searchButton.Name = "Search Button"
@@ -1417,6 +1419,7 @@ function Library.CreateMain(mainConfig)
                 visibilityFrame.BorderSizePixel = 0
                 visibilityFrame.Position = UDim2.new(1, -12, 0.5, 0)
                 visibilityFrame.Size = UDim2.new(0, 20, 0, 20)
+                visibilityFrame.Visible = false  -- XÓA icon mắt (Ẩn/hiện section)
                 visibilityCorner.CornerRadius = UDim.new(0, 4)
                 visibilityCorner.Name = "VisibilitySectionFrameCorner"
                 visibilityCorner.Parent = visibilityFrame
